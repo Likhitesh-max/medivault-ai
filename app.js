@@ -123,11 +123,15 @@
     document.getElementById("view-record-modal").classList.remove("hidden");
   }
 
+  function formatChatText(text) {
+    return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  }
+
   function appendChatMessage(role, text) {
     const box = document.getElementById("ai-chat-messages");
     const div = document.createElement("div");
     div.className = `chat-msg ${role}`;
-    div.textContent = text;
+    div.innerHTML = formatChatText(text);
     box.appendChild(div);
     box.scrollTop = box.scrollHeight;
     return div;
@@ -139,7 +143,7 @@
     appendChatMessage("user", q);
     const thinking = appendChatMessage("assistant", "Thinking...");
     const reply = await window.HealthAI.askAssistant(q, state, { provider: "groq", apiKey: "" });
-    thinking.textContent = reply;
+    thinking.innerHTML = formatChatText(reply);
     document.getElementById("ai-chat-messages").scrollTop = document.getElementById("ai-chat-messages").scrollHeight;
   }
 
