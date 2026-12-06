@@ -782,9 +782,14 @@
       const newUser = { name, email, password, age, bloodType, allergies };
       users.push(newUser);
       saveUsers(users);
+      loadStateForUser(newUser);
       errEl.classList.add("hidden");
-      startSession(newUser);
-      showToast(`Welcome, ${name}!`);
+      document.getElementById("signup-form").reset();
+      document.getElementById("tab-login").click();
+      document.getElementById("login-email").value = email;
+      document.getElementById("login-password").value = "";
+      document.getElementById("login-password").focus();
+      showToast("Account created! Please sign in.");
     });
 
     document.getElementById("logout-btn").addEventListener("click", () => {
