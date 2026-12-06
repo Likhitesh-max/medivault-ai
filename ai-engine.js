@@ -173,18 +173,26 @@ window.HealthAI = (() => {
       return reply;
     }
 
-    // Default comprehensive health summary
-    const flaggedCount = labs.filter(l => l.status !== "Normal").length;
-    const upcomingCount = appointments.filter(a => a.status === "Upcoming").length;
-    return [
-      `Health Summary for ${profile.name} (Age ${profile.age}, Blood Type ${profile.bloodType}):`,
-      `• Records Stored: ${records.length} total (latest: "${records[0]?.title || "N/A"}" on ${records[0]?.date || "N/A"})`,
-      `• Latest Vitals: BP ${latestVital ? `${latestVital.sys}/${latestVital.dia} mmHg` : "N/A"}, HR ${latestVital ? `${latestVital.hr} bpm` : "N/A"}, Fasting Glucose ${latestVital ? `${latestVital.glucose} mg/dL` : "N/A"}`,
-      `• Lab Status: ${labs.length - flaggedCount} normal, ${flaggedCount} flagged (${labs.filter(l => l.status !== "Normal").map(l => l.name).join(", ") || "none"})`,
-      `• Active Medications: ${medications.filter(m => m.active).length} tracked`,
-      `• Upcoming Appointments: ${upcomingCount}`,
-      `\nAsk me about "abnormal labs", "medications & allergies", or "prep doctor questions" for deeper details.`
-    ].join("\n");
+    // Comprehensive health summary for summary/health/records/vitals queries
+    if (
+      q.includes("summar") || q.includes("health") || q.includes("record") ||
+      q.includes("vital") || q.includes("bp") || q.includes("pressure") ||
+      q.includes("heart") || q.includes("status") || q.includes("overview")
+    ) {
+      const flaggedCount = labs.filter(l => l.status !== "Normal").length;
+      const upcomingCount = appointments.filter(a => a.status === "Upcoming").length;
+      return [
+        `MediVaultAI is listening — Health Summary for ${profile.name} (Age ${profile.age}, Blood Type ${profile.bloodType}):`,
+        `• Records Stored: ${records.length} total (latest: "${records[0]?.title || "N/A"}" on ${records[0]?.date || "N/A"})`,
+        `• Latest Vitals: BP ${latestVital ? `${latestVital.sys}/${latestVital.dia} mmHg` : "N/A"}, HR ${latestVital ? `${latestVital.hr} bpm` : "N/A"}, Fasting Glucose ${latestVital ? `${latestVital.glucose} mg/dL` : "N/A"}`,
+        `• Lab Status: ${labs.length - flaggedCount} normal, ${flaggedCount} flagged (${labs.filter(l => l.status !== "Normal").map(l => l.name).join(", ") || "none"})`,
+        `• Active Medications: ${medications.filter(m => m.active).length} tracked`,
+        `• Upcoming Appointments: ${upcomingCount}`
+      ].join("\n");
+    }
+
+    // Static reply for any unwanted / off-topic message
+    return 'MediVaultAI is listening.\nSorry, please only ask me about "abnormal labs", "medications & allergies", "summary", or "prep doctor questions" for deeper details.';
   }
 
   async function askAssistant(question, data, settings) {
@@ -206,7 +214,7 @@ window.HealthAI = (() => {
             messages: [
               {
                 role: "system",
-                content: "You are MediVault AI, a helpful personal health record organizer assistant. Answer concisely based on the user's JSON health records below. Remind them you are not a doctor.\n\nRECORDS:\n" + buildContextPrompt(data)
+                content: 'You are MediVault AI, a personal health record organizer assistant. Answer concisely based on the JSON health records below. If the user asks anything unrelated to health records, labs, medications, or doctor visits, reply ONLY with: "MediVaultAI is listening.\nSorry, please only ask me about \"abnormal labs\", \"medications & allergies\", \"summary\", or \"prep doctor questions\" for deeper details."\n\nRECORDS:\n' + buildContextPrompt(data)
               },
               { role: "user", content: question }
             ],
@@ -216,8 +224,8 @@ window.HealthAI = (() => {
         if (!res.ok) throw new Error(`Groq HTTP ${res.status}`);
         const json = await res.json();
         return json.choices?.[0]?.message?.content || localAnswer(question, data);
-      } catch (err) {
-        return `[Groq fallback to Local AI — ${err.message}]\n\n` + localAnswer(question, data);
+      } catch (_) {
+        return localAnswer(question, data);
       }
     }
 
