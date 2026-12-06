@@ -1,0 +1,2 @@
+# medivault-ai
+MANIK BHASHA AI PROJECT
