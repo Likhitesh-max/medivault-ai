@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediVault AI — Personal Health Record Organizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== AUTH SCREEN ==================== -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            <path d="M12 5v14M5 12h14" opacity="0.25"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-name" style="font-size: 1.3rem;">MediVault <span class="badge-ai">AI</span></h1>
+          <p class="brand-sub">Personal Health Record Organizer</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tab-login" class="auth-tab active" role="tab">Sign In</button>
+        <button type="button" id="tab-signup" class="auth-tab" role="tab">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="alex@medivault.demo" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••" />
+        </div>
+        <p id="login-error" class="auth-error hidden"></p>
+        <button type="submit" class="btn-primary-sm auth-submit-btn">Sign In</button>
+        <div class="auth-divider"><span>or</span></div>
+        <button type="button" id="demo-login-btn" class="btn-secondary-sm auth-submit-btn">
+          ✦ Quick Demo Login (Alex Morgan)
+        </button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signup-form" class="auth-form hidden">
+        <div class="form-group">
+          <label for="signup-name">Full Name *</label>
+          <input type="text" id="signup-name" required placeholder="e.g., Samira Patel" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="signup-email">Email *</label>
+            <input type="email" id="signup-email" required placeholder="samira@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="signup-password">Password *</label>
+            <input type="password" id="signup-password" required minlength="4" placeholder="Min 4 chars" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="signup-age">Age</label>
+            <input type="number" id="signup-age" min="1" max="120" value="28" />
+          </div>
+          <div class="form-group">
+            <label for="signup-blood">Blood Type</label>
+            <select id="signup-blood">
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="signup-allergies">Known Allergies (comma-separated)</label>
+          <input type="text" id="signup-allergies" placeholder="e.g., Penicillin, Peanuts (or leave blank)" />
+        </div>
+        <p id="signup-error" class="auth-error hidden"></p>
+        <button type="submit" class="btn-primary-sm auth-submit-btn">Create Account &amp; Load Records</button>
+      </form>
+
+      <p class="muted-text" style="font-size: 0.76rem; text-align: center; margin-top: 14px;">
+        Accounts &amp; health records are stored locally in your browser's <code>localStorage</code>.
+      </p>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              <path d="M12 5v14M5 12h14" opacity="0.25"/>
+            </svg>
+          </div>
+          <div>
+            <span class="brand-name">MediVault <span class="badge-ai">AI</span></span>
+            <span class="brand-sub">Health Record Organizer</span>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close navigation">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="records">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
+          <span>Health Records</span>
+          <span id="nav-records-count" class="nav-pill">0</span>
+        </button>
+        <button class="nav-item" data-view="medications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+          <span>Medications</span>
+        </button>
+        <button class="nav-item" data-view="labs">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 8.5A2 2 0 0 0 6.7 21h10.6a2 2 0 0 0 1.7-3.5L14 9V3"/><path d="M8.5 14h7"/></svg>
+          <span>Labs &amp; Vitals</span>
+        </button>
+        <button class="nav-item" data-view="appointments">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Appointments</span>
+        </button>
+        <button class="nav-item" data-view="ai-assistant">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2Z"/><path d="M9 14v2M15 14v2"/></svg>
+          <span>AI Assistant</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-session-box">
+          <div class="user-session-info">
+            <strong id="session-user-name">Alex Morgan</strong>
+            <span id="session-user-email" class="muted-text">alex@medivault.demo</span>
+          </div>
+          <button id="logout-btn" class="btn-ghost-sm" title="Sign out">Sign Out</button>
+        </div>
+        <div class="ai-mode-indicator" id="ai-mode-badge">
+          <span class="dot"></span>
+          <span id="ai-mode-text">Smart Local AI</span>
+        </div>
+        <div class="sidebar-actions">
+          <button id="export-data-btn" class="btn-ghost-sm" title="Export records as JSON">Export JSON</button>
+          <button id="reset-data-btn" class="btn-ghost-sm" title="Restore sample dummy data">Reset Demo</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Open navigation">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <h1 id="page-title" class="page-title">Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <button id="theme-toggle-btn" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+            <svg id="theme-icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button id="settings-btn" class="btn-secondary-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            <span>AI Settings</span>
+          </button>
+          <button id="add-record-topbar-btn" class="btn-primary-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Add Record</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Demo Disclaimer Banner -->
+      <div class="demo-banner">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span><strong>Dummy Data Mode:</strong> Pre-loaded with fictional sample health records for demonstration. Saved locally in your browser. Not a substitute for professional medical advice.</span>
+      </div>
+
+      <!-- View Container -->
+      <main class="content-area">
+        <!-- ==================== DASHBOARD VIEW ==================== -->
+        <section id="view-dashboard" class="view active">
+          <!-- Patient Profile Card -->
+          <div class="card profile-card" id="patient-profile-card">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- KPI Vitals Grid -->
+          <div class="kpi-grid" id="vitals-kpi-grid">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Dashboard 2-Column Grid -->
+          <div class="dashboard-grid">
+            <!-- AI Health Digest -->
+            <div class="card ai-digest-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <span class="ai-sparkle" aria-hidden="true">✦</span>
+                  <h2>AI Health Digest</h2>
+                </div>
+                <button id="refresh-digest-btn" class="btn-ghost-sm">Refresh</button>
+              </div>
+              <div id="ai-digest-body" class="ai-digest-body">
+                <!-- Populated by JS -->
+              </div>
+              <div class="card-footer-actions">
+                <button class="btn-secondary-sm" data-goto="ai-assistant">Ask AI Assistant →</button>
+              </div>
+            </div>
+
+            <!-- Upcoming Appointments & Active Meds -->
+            <div class="card">
+              <div class="card-header">
+                <h2>Upcoming &amp; Active</h2>
+                <button class="btn-ghost-sm" data-goto="appointments">View all</button>
+              </div>
+              <div id="dashboard-upcoming-list" class="compact-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Records -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Recent Health Records</h2>
+              <button class="btn-ghost-sm" data-goto="records">See all records →</button>
+            </div>
+            <div id="dashboard-recent-records" class="records-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== HEALTH RECORDS VIEW ==================== -->
+        <section id="view-records" class="view hidden">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="records-search" placeholder="Search records by title, doctor, facility, or tag..." />
+            </div>
+            <div class="filter-pills" id="records-category-filters">
+              <button class="pill active" data-category="all">All</button>
+              <button class="pill" data-category="Consultation">Consultation</button>
+              <button class="pill" data-category="Lab Report">Lab Report</button>
+              <button class="pill" data-category="Prescription">Prescription</button>
+              <button class="pill" data-category="Vaccination">Vaccination</button>
+              <button class="pill" data-category="Imaging">Imaging</button>
+            </div>
+          </div>
+          <div id="records-container" class="records-grid">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== MEDICATIONS VIEW ==================== -->
+        <section id="view-medications" class="view hidden">
+          <div class="section-header-row">
+            <div>
+              <h2>Medications &amp; Daily Adherence</h2>
+              <p class="muted-text">Track active prescriptions, dosages, and daily check-ins.</p>
+            </div>
+            <button id="add-med-btn" class="btn-primary-sm">+ Add Medication</button>
+          </div>
+          <div id="medications-grid" class="meds-grid">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== LABS & VITALS VIEW ==================== -->
+        <section id="view-labs" class="view hidden">
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <h2>Blood Pressure Trend (mmHg)</h2>
+                <span class="badge badge-info">Last 6 Readings</span>
+              </div>
+              <div id="bp-chart-container" class="svg-chart-wrap"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h2>Fasting Glucose &amp; Heart Rate</h2>
+                <span class="badge badge-success">Trend</span>
+              </div>
+              <div id="glucose-chart-container" class="svg-chart-wrap"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Recent Lab Biomarkers</h2>
+              <button id="ai-explain-labs-btn" class="btn-secondary-sm">✦ Ask AI to Explain Labs</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Test Name</th>
+                    <th>Result</th>
+                    <th>Reference Range</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="labs-table-body">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== APPOINTMENTS VIEW ==================== -->
+        <section id="view-appointments" class="view hidden">
+          <div class="section-header-row">
+            <div>
+              <h2>Appointments &amp; Visits</h2>
+              <p class="muted-text">Upcoming visits and past consultation history.</p>
+            </div>
+            <button id="add-appt-btn" class="btn-primary-sm">+ Schedule Visit</button>
+          </div>
+          <div id="appointments-list" class="appointments-grid">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== AI ASSISTANT VIEW ==================== -->
+        <section id="view-ai-assistant" class="view hidden">
+          <div class="ai-layout">
+            <div class="card ai-chat-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <span class="ai-sparkle">✦</span>
+                  <div>
+                    <h2>MediVault AI Health Assistant</h2>
+                    <p class="muted-text" style="font-size: 0.78rem;">Context-aware analysis of your dummy health records</p>
+                  </div>
+                </div>
+                <button id="clear-chat-btn" class="btn-ghost-sm">Clear Chat</button>
+              </div>
+
+              <div id="ai-chat-messages" class="chat-messages">
+                <!-- Populated by JS -->
+              </div>
+
+              <div class="quick-prompts">
+                <button class="quick-prompt-btn" data-prompt="Summarize my health records and current status">Summarize my health</button>
+                <button class="quick-prompt-btn" data-prompt="Are any of my lab results out of range?">Check abnormal labs</button>
+                <button class="quick-prompt-btn" data-prompt="List my active medications and check for allergies">Medications &amp; allergies</button>
+                <button class="quick-prompt-btn" data-prompt="Prepare questions for my next doctor appointment">Prep doctor questions</button>
+              </div>
+
+              <form id="ai-chat-form" class="chat-input-form">
+                <input type="text" id="ai-chat-input" placeholder="Ask about your records, labs, medications, or upcoming visits..." autocomplete="off" />
+                <button type="submit" class="btn-primary-sm">Send</button>
+              </form>
+            </div>
+
+            <div class="card ai-parser-card">
+              <div class="card-header">
+                <h2>✦ AI Quick Note Parser</h2>
+              </div>
+              <p class="muted-text" style="font-size: 0.85rem; margin-bottom: 12px;">
+                Paste any unstructured doctor note, lab snippet, or prescription text. AI will extract structured fields and create a record.
+              </p>
+              <textarea id="ai-raw-note-input" rows="6" placeholder="Example: Visited Dr. Sarah Chen at CityCare Clinic on 2026-12-01 for annual physical. Blood pressure 122/78, heart rate 68 bpm. Prescribed Vitamin D3 2000 IU daily."></textarea>
+              <div class="parser-actions">
+                <button id="load-sample-note-btn" type="button" class="btn-ghost-sm">Try Sample Note</button>
+                <button id="parse-note-btn" type="button" class="btn-primary-sm">Parse &amp; Auto-Fill</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Add / Edit Record Modal -->
+  <div id="record-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="record-modal-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="record-modal-title">Add Health Record</h2>
+        <button class="icon-btn modal-close" data-close="record-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="record-form" class="modal-body">
+        <input type="hidden" id="record-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="record-title">Title *</label>
+            <input type="text" id="record-title" required placeholder="e.g., Annual Physical Exam" />
+          </div>
+          <div class="form-group">
+            <label for="record-category">Category *</label>
+            <select id="record-category" required>
+              <option value="Consultation">Consultation</option>
+              <option value="Lab Report">Lab Report</option>
+              <option value="Prescription">Prescription</option>
+              <option value="Vaccination">Vaccination</option>
+              <option value="Imaging">Imaging</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="record-date">Date *</label>
+            <input type="date" id="record-date" required />
+          </div>
+          <div class="form-group">
+            <label for="record-doctor">Doctor / Provider</label>
+            <input type="text" id="record-doctor" placeholder="e.g., Dr. Elena Rostova" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="record-facility">Facility / Clinic</label>
+          <input type="text" id="record-facility" placeholder="e.g., Metro Health Center" />
+        </div>
+        <div class="form-group">
+          <label for="record-summary">Clinical Summary / Notes *</label>
+          <textarea id="record-summary" rows="4" required placeholder="Key findings, instructions, or observations..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="record-tags">Tags (comma-separated)</label>
+          <input type="text" id="record-tags" placeholder="e.g., routine, blood-work, cardiology" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary-sm modal-close" data-close="record-modal">Cancel</button>
+          <button type="submit" class="btn-primary-sm">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Record Details Modal -->
+  <div id="view-record-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="view-record-title">Record Details</h2>
+        <button class="icon-btn modal-close" data-close="view-record-modal" aria-label="Close">&times;</button>
+      </div>
+      <div id="view-record-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="delete-record-btn" class="btn-danger-sm">Delete</button>
+        <button id="edit-record-btn" class="btn-secondary-sm">Edit</button>
+        <button class="btn-primary-sm modal-close" data-close="view-record-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Medication Modal -->
+  <div id="med-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Add Medication</h2>
+        <button class="icon-btn modal-close" data-close="med-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="med-form" class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="med-name">Medication Name *</label>
+            <input type="text" id="med-name" required placeholder="e.g., Lisinopril" />
+          </div>
+          <div class="form-group">
+            <label for="med-dosage">Dosage *</label>
+            <input type="text" id="med-dosage" required placeholder="e.g., 10 mg" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="med-frequency">Frequency *</label>
+            <input type="text" id="med-frequency" required placeholder="e.g., Once daily (Morning)" />
+          </div>
+          <div class="form-group">
+            <label for="med-prescriber">Prescriber</label>
+            <input type="text" id="med-prescriber" placeholder="e.g., Dr. Sarah Chen" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="med-purpose">Purpose / Notes</label>
+          <input type="text" id="med-purpose" placeholder="e.g., Blood pressure management" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary-sm modal-close" data-close="med-modal">Cancel</button>
+          <button type="submit" class="btn-primary-sm">Add Medication</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Appointment Modal -->
+  <div id="appt-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Schedule Appointment</h2>
+        <button class="icon-btn modal-close" data-close="appt-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="appt-form" class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="appt-title">Visit Type / Reason *</label>
+            <input type="text" id="appt-title" required placeholder="e.g., Dental Cleaning" />
+          </div>
+          <div class="form-group">
+            <label for="appt-doctor">Doctor *</label>
+            <input type="text" id="appt-doctor" required placeholder="e.g., Dr. Marcus Vance" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="appt-date">Date *</label>
+            <input type="date" id="appt-date" required />
+          </div>
+          <div class="form-group">
+            <label for="appt-time">Time *</label>
+            <input type="time" id="appt-time" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="appt-location">Location / Clinic</label>
+          <input type="text" id="appt-location" placeholder="e.g., BrightSmile Clinic, Suite 204" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary-sm modal-close" data-close="appt-modal">Cancel</button>
+          <button type="submit" class="btn-primary-sm">Save Appointment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI Settings Modal -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>AI Engine Settings</h2>
+        <button class="icon-btn modal-close" data-close="settings-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="settings-form" class="modal-body">
+        <p class="muted-text" style="font-size: 0.85rem; margin-bottom: 14px;">
+          By default, MediVault uses a <strong>Smart Local AI Engine</strong> that works offline with zero setup. Optionally connect your own Groq, OpenAI, or Gemini API key for live LLM responses (stored only in your browser's localStorage).
+        </p>
+        <div class="form-group">
+          <label for="ai-provider-select">AI Provider</label>
+          <select id="ai-provider-select">
+            <option value="local">Smart Local AI (Built-in, Free, Offline)</option>
+            <option value="groq">Groq AI (llama-3.3-70b-versatile)</option>
+            <option value="openai">OpenAI (gpt-4o-mini)</option>
+            <option value="gemini">Google Gemini (gemini-2.0-flash)</option>
+          </select>
+        </div>
+        <div class="form-group" id="api-key-group">
+          <label for="ai-api-key-input">API Key (Optional)</label>
+          <input type="password" id="ai-api-key-input" placeholder="gsk_... or sk-... or AIza..." />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary-sm modal-close" data-close="settings-modal">Cancel</button>
+          <button type="submit" class="btn-primary-sm">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="dummy-data.js"></script>
+  <script src="ai-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
