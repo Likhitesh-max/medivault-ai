@@ -77,27 +77,29 @@
     </header>
 
     <main class="page-container">
-      <!-- 1. Patient Summary -->
-      <section class="card" id="patient-summary-card">
-        <!-- Populated by JS -->
-      </section>
-
-      <!-- 2. Health Records -->
-      <section class="card">
-        <div class="section-top">
-          <div>
-            <h2>Health Records</h2>
-            <p class="muted-text">Your doctor visits, lab reports, and prescriptions</p>
-          </div>
-          <button id="add-record-btn" class="btn-primary-sm">+ Add Record</button>
-        </div>
-        <input type="text" id="records-search" class="search-input" placeholder="Search records..." />
-        <div id="records-list" class="records-list">
+      <div class="left-column">
+        <!-- 1. Patient Summary -->
+        <section class="card" id="patient-summary-card">
           <!-- Populated by JS -->
-        </div>
-      </section>
+        </section>
 
-      <!-- 3. AI Health Assistant -->
+        <!-- 2. Health Records -->
+        <section class="card records-card">
+          <div class="section-top">
+            <div>
+              <h2>Health Records</h2>
+              <p class="muted-text">Your doctor visits, lab reports, and prescriptions</p>
+            </div>
+            <button id="add-record-btn" class="btn-primary-sm">+ Add Record</button>
+          </div>
+          <input type="text" id="records-search" class="search-input" placeholder="Search records..." />
+          <div id="records-list" class="records-list">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+      </div>
+
+      <!-- 3. AI Health Assistant (Right Side) -->
       <section class="card ai-card">
         <div class="section-top">
           <div>
